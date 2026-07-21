@@ -1,0 +1,79 @@
+<div class="dh-page">
+  <div class="dh-page-header">
+    <h1>Incoming requests</h1>
+
+    @if (!loadingProfile() && driverProfile(); as profile) {
+      <div class="availability-toggle">
+        <span class="toggle-label">{{ profile.status === 'AVAILABLE' ? 'Online' : 'Offline' }}</span>
+        <mat-slide-toggle
+          [checked]="profile.status === 'AVAILABLE'"
+          [disabled]="togglingAvailability() || profile.status === 'ON_TRIP'"
+          (change)="toggleAvailability($event)">
+        </mat-slide-toggle>
+      </div>
+    }
+  </div>
+
+  @if (loadingProfile()) {
+    <div class="dh-loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Loading your driver profile...</p>
+    </div>
+  } @else if (driverProfile()?.status === 'ON_TRIP') {
+    <mat-card class="dh-empty-state">
+      <mat-icon>local_taxi</mat-icon>
+      <p>You're currently on a trip. New requests will appear here once you're free.</p>
+    </mat-card>
+  } @else if (driverProfile()?.status !== 'AVAILABLE') {
+    <mat-card class="dh-empty-state">
+      <mat-icon>power_settings_new</mat-icon>
+      <p>You're offline. Go online above to start receiving trip requests.</p>
+    </mat-card>
+  } @else if (loadingRequests()) {
+    <div class="dh-loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Checking for nearby requests...</p>
+    </div>
+  } @else if (requests().length === 0) {
+    <mat-card class="dh-empty-state">
+      <mat-icon>notifications_active</mat-icon>
+      <p>No trip requests right now. This list refreshes automatically.</p>
+    </mat-card>
+  } @else {
+    <div class="request-grid">
+      @for (trip of requests(); track trip.id) {
+        <mat-card class="request-card">
+          <div class="route">
+            <div class="stop">
+              <mat-icon class="pickup-icon">my_location</mat-icon>
+              <span>{{ trip.pickupAddress }}</span>
+            </div>
+            <div class="stop">
+              <mat-icon class="dropoff-icon">flag</mat-icon>
+              <span>{{ trip.dropoffAddress }}</span>
+            </div>
+          </div>
+
+          <div class="meta">
+            <span>{{ trip.distanceKm ? trip.distanceKm.toFixed(1) + ' km' : '—' }}</span>
+            <span>{{ trip.fareEstimate ? ('$' + trip.fareEstimate.toFixed(2)) : '—' }}</span>
+            <span>{{ formatTimestamp(trip.requestedAt) }}</span>
+          </div>
+
+          <button
+            mat-flat-button
+            color="primary"
+            class="dh-full-width accept-btn"
+            [disabled]="acceptingTripId() === trip.id"
+            (click)="acceptRequest(trip)">
+            @if (acceptingTripId() === trip.id) {
+              <mat-spinner diameter="20"></mat-spinner>
+            } @else {
+              <span>Accept</span>
+            }
+          </button>
+        </mat-card>
+      }
+    </div>
+  }
+</div>
