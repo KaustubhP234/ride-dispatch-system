@@ -1,0 +1,34 @@
+# ==============================
+# Root .gitignore — Ride Dispatch System
+# Covers both backend (Maven/Java) and frontend (Angular) subprojects.
+# Subproject-specific rules also live in backend/.gitignore and frontend/.gitignore
+# ==============================
+
+# --- Backend (Maven/Java) ---
+backend/target/
+!backend/.mvn/wrapper/maven-wrapper.jar
+*.class
+.idea/
+*.iws
+*.iml
+*.ipr
+.env
+backend/.env
+
+# --- Frontend (Angular/Node) ---
+frontend/dist/
+frontend/tmp/
+frontend/out-tsc/
+frontend/node_modules/
+frontend/.angular/
+npm-debug.log
+yarn-error.log
+.sass-cache/
+
+# --- IDE / OS ---
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.cache
